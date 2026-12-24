@@ -20,3 +20,16 @@ import Testing
     #expect(Settings.mode(externalDisplay: true, in: defaults) == .never)
     #expect(Settings.mode(externalDisplay: false, in: defaults) == .inFullScreenOnly)
 }
+
+@Test func onlyWindowsTouchingTheMenuBarAreFitted() {
+    let screen = CGRect(x: -1080, y: -389, width: 1080, height: 1920)
+    let maximized = CGRect(x: -1080, y: -359, width: 1080, height: 1890)
+    let stretched = CGRect(x: -1080, y: -389, width: 1080, height: 1920)
+    #expect(WindowFitter.fit(maximized, in: screen, from: -359, to: -389) == stretched)
+    #expect(WindowFitter.fit(stretched, in: screen, from: -389, to: -359) == maximized)
+
+    let lower = maximized.offsetBy(dx: 0, dy: 40)
+    let otherScreen = maximized.offsetBy(dx: 1080, dy: 0)
+    #expect(WindowFitter.fit(lower, in: screen, from: -359, to: -389) == nil)
+    #expect(WindowFitter.fit(otherScreen, in: screen, from: -359, to: -389) == nil)
+}

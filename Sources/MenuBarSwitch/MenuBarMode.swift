@@ -18,7 +18,8 @@ enum MenuBarMode: Int, CaseIterable {
     var hidesInFullScreen: Bool { self == .always || self == .inFullScreenOnly }
 
     /// Writes the same preferences and posts the same notifications as System Settings.
-    func apply() {
+    /// Returns false if this mode was already set.
+    func apply() -> Bool {
         let global = kCFPreferencesAnyApplication
         let controlCenter = "com.apple.controlcenter" as CFString
         let changed = [
@@ -26,12 +27,13 @@ enum MenuBarMode: Int, CaseIterable {
             Self.write(!hidesInFullScreen as CFBoolean, "AppleMenuBarVisibleInFullscreen", global),
             Self.write(rawValue as CFNumber, "AutoHideMenuBarOption", controlCenter),
         ]
-        guard changed.contains(true) else { return }
+        guard changed.contains(true) else { return false }
         for name in ["AppleInterfaceMenuBarHidingChangedNotification",
                      "AppleInterfaceFullScreenMenuBarVisibilityChangedNotification"] {
             DistributedNotificationCenter.default().postNotificationName(
                 .init(name), object: nil, userInfo: nil, deliverImmediately: true)
         }
+        return true
     }
 
     private static func write(_ value: CFPropertyList, _ key: String, _ domain: CFString) -> Bool {

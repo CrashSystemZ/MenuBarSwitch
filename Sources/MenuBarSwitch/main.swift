@@ -19,8 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !launchedAtLogin { showWindow() }
     }
 
+    // A new display gets its menu bar and windows a moment after this call.
     func applicationDidChangeScreenParameters(_ notification: Notification) {
-        Settings.applyCurrentMode()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Settings.applyCurrentMode() }
     }
 
     // There is no Dock or menu bar icon: opening the app again brings the window back.

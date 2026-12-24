@@ -12,9 +12,12 @@ macOS has one setting for hiding the menu bar, and it applies everywhere. On a b
 
 MenuBarSwitch keeps two settings instead of one: with an external display and without one. Each can be any of the four macOS modes: Always, On Desktop Only, In Full Screen Only, Never.
 
+macOS can also leave windows where they are when the menu bar hides, so a maximized window keeps an empty strip above it. **Resize windows to fit** stretches such windows to the top of the screen, and moves them back below the menu bar when it returns.
+
 ## Install
 1. Download `MenuBarSwitch.dmg` from the [latest release](https://github.com/CrashSystemZ/MenuBarSwitch/releases/latest) and drag the app to Applications. It is signed and notarized.
 2. Open it, choose the modes and turn on **Launch at login**.
+3. For **Resize windows to fit**, allow the app in System Settings > Privacy & Security > Accessibility.
 
 The app has no Dock or menu bar icon. Close the window and it keeps working; open the app again to get the window back.
 
@@ -24,7 +27,8 @@ Requires macOS 26 or later and Apple Silicon. Tested on macOS 27.3.
 - macOS tells the app when the displays change. There is no polling.
 - If any display in use isn't built in, the "with an external display" mode applies. AirPlay and Sidecar displays count too. A connected display that is turned off in software, for example with [displayctl](https://github.com/CrashSystemZ/displayctl), doesn't.
 - The app writes the same preferences and posts the same notifications as System Settings: `_HIHideMenuBar` and `AppleMenuBarVisibleInFullscreen` in the global domain, `AutoHideMenuBarOption` in `com.apple.controlcenter`. These are undocumented, so a macOS update can change them.
-- No special permissions, no network access.
+- **Resize windows to fit** moves the top edge of windows that touch the menu bar, through the Accessibility API. Windows on other Spaces and in full screen are left alone. This is the only feature that needs a permission.
+- No network access.
 
 While the app runs, change the modes in its window: a change made in System Settings lasts only until the displays change. After you quit or delete the app, the last mode stays, and System Settings controls it again.
 

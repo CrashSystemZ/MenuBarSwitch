@@ -4,6 +4,7 @@ import Foundation
 enum Settings {
     static let withDisplayKey = "withExternalDisplay"
     static let withoutDisplayKey = "withoutExternalDisplay"
+    static let fitWindowsKey = "fitWindows"
     static let withDisplayDefault = MenuBarMode.always
     static let withoutDisplayDefault = MenuBarMode.inFullScreenOnly
 
@@ -14,6 +15,7 @@ enum Settings {
     }
 
     /// Applies the mode chosen for the displays connected right now.
+    @MainActor
     static func applyCurrentMode() {
         var ids = [CGDirectDisplayID](repeating: 0, count: 32)
         var count: UInt32 = 0
@@ -22,6 +24,9 @@ enum Settings {
         let inUse = ids.prefix(Int(count)).filter { CGDisplayIsActive($0) != 0 || CGDisplayIsInMirrorSet($0) != 0 }
         // Nothing is in use while the Mac sleeps: keep the last mode.
         guard !inUse.isEmpty else { return }
-        mode(externalDisplay: inUse.contains { CGDisplayIsBuiltin($0) == 0 }).apply()
+        let areas = WindowFitter.areas()
+        if mode(externalDisplay: inUse.contains { CGDisplayIsBuiltin($0) == 0 }).apply() {
+            WindowFitter.refit(from: areas)
+        }
     }
 }
